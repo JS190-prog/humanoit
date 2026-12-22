@@ -150,6 +150,8 @@ test('a crop follows the hairline with layered ends and honours its end heights'
   const high=lowest({ends:[20,20],backEnd:-30},side),low=lowest({ends:[-5,-5],backEnd:-30},side)
   assert.ok(high-low>15,'side ends '+high+' '+low)
   assert.ok(lowest({backEnd:-30},nape)-lowest({backEnd:-65},nape)>20)
+  // Long-hair heights stay valid: a crop stops at the lowest line it can follow.
+  for(const v of [-850,-200,90,850])assert.doesNotThrow(()=>authorHair(designHair({family:'crop',ends:[v,v],backEnd:v}).recipe))
   // One shared cut line reads as a wig. Ends need several levels on each side.
   for(const near of [side,nape]){
     const y=tips({},near).map(p=>p[1]).sort((a,b)=>a-b)

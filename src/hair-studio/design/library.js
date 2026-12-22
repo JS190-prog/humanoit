@@ -30,10 +30,10 @@ export function library(spec){
   const volumeOf=v=>max(-4,min(10,v*.4)),roofOf=v=>max(0,v*.45)
   // Hairline: temple, sideburn, above the ear, behind it, then the nape.
   const cut=(s,az)=>{
-    const tip=ends[s<0?0:1]
+    const tip=max(-40,min(45,ends[s<0?0:1])),nape=max(-75,min(20,backEnd))
     const temple=lerp(34,tip-36,smooth(.84,1.24,az))
     const ear=lerp(temple,tip,smooth(1.34,1.50,az))
-    return lerp(ear,backEnd,smooth(1.74,2.32,az))
+    return lerp(ear,nape,smooth(1.74,2.32,az))
   }
   const opening=spec.opening??(family==='bob'?15:3)
   const turnIn=spec.turnIn??(family==='bob'?23:0)
