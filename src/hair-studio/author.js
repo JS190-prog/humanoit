@@ -1,6 +1,6 @@
 // Expand original hand-drawn paths into the same editable strand format the
 // studio uses for imported grooms. No model, source wig or project is read.
-import {CatmullRomCurve3,Vector3} from 'three'
+import {CatmullRomCurve3,Quaternion,Vector3} from 'three'
 import {random,smooth,TAU} from '../portrait/surface.js'
 import {guides,N,stride,settings,validateGroom,validLockGroupName} from './curves.js'
 import {fitDefaults,validateGroomAsset} from './import.js'
@@ -31,10 +31,11 @@ function parse(recipe){
     rows.push(lock)
   }
   for(const item of locks){
-    fields(item,['name','mirror','points','width','depth','weight','stagger','rootLength','tint','pin','variation','curled'])
-    const {points,width=18,depth=7,weight=width,stagger=8,variation=0,rootLength=0,tint=0,pin=0}=item
+    fields(item,['name','mirror','points','width','depth','weight','stagger','rootLength','tint','pin','variation','curled','scatter'])
+    const {points,width=18,depth=7,weight=width,stagger=8,variation=0,rootLength=0,tint=0,pin=0,scatter=0}=item
     check(between(width,1,100)&&between(depth,1,60)&&between(weight,.01,1000),'invalid lock width, depth or weight.')
     check(between(variation,0,1),'variation must be between 0 and 1.')
+    check(between(scatter,0,40),'scatter must be 0–40 mm.')
     check(between(stagger,0,40)&&between(rootLength,0,120)&&between(tint,0,1)&&between(pin,0,1),'invalid stagger, root length, tint or pin.')
     check(Array.isArray(points)&&between(points.length,2,64),'use 2–64 points per lock.')
     const path=points.map(p=>{
@@ -45,7 +46,7 @@ function parse(recipe){
     check(between(root.length(),50,150)&&root.y>=-90,'start each path near the scalp, relative to its center in mm.')
     for(let i=1;i<path.length;i++)check(path[i].distanceTo(path[i-1])>=1,'consecutive points must be at least 1 mm apart.')
     check(item.curled===undefined||typeof item.curled==='boolean','invalid curl contact option.')
-    const lock={name:item.name,curled:item.curled,path,width,depth,weight,stagger,variation,rootLength,tint,pin}
+    const lock={name:item.name,curled:item.curled,path,width,depth,weight,stagger,variation,rootLength,tint,pin,scatter}
     add(lock)
     if(item.mirror!==undefined)add({...lock,name:item.mirror,path:path.map(p=>new Vector3(-p.x,p.y,p.z))})
   }
@@ -85,6 +86,15 @@ function writeFiber(out,start,lock,stations,a,b,phase,rng){
   const v=lock.variation,frequency=5+micro*1.55
   const loose=Math.max(0,(Math.sin(micro*17+phase)-.98)*50)
   const p=new Vector3(),shift=new Vector3()
+  // Clipped hair grows from an area. Slide each fiber along its own direction
+  // around the skull, so a short lock has no common root row or cut line.
+  let turn
+  if(lock.scatter){
+    const {center}=stations[0],ahead=stations[4].center
+    turn=new Quaternion().setFromAxisAngle(new Vector3().crossVectors(center,ahead).normalize(),
+      (rng()+rng()-1)*lock.scatter/center.length())
+    a=a*1.25+(rng()-.5)*.5
+  }
   for(let j=0;j<N;j++){
     const {center,tangent,axis,normal,u,length}=stations[j]
     const taper=1-(.78-.47*v)*smooth(.60,1,u)
@@ -101,6 +111,7 @@ function writeFiber(out,start,lock,stations,a,b,phase,rng){
         .addScaledVector(normal,lift*Math.sin(phase+micro*4+u*8))
         .addScaledVector(normal,strength*2.1*Math.cos(13*u+phase))
     }
+    if(turn)p.applyQuaternion(turn)
     if(!j){
       const r=Math.hypot(p.x/84,p.y/111,p.z/105)
       check(r>.1,'root spread crosses the center of the scalp.')

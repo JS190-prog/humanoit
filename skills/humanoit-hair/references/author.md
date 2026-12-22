@@ -38,7 +38,7 @@ Use a fresh output filename. Import the editable `.hair` through **Hair → Hair
 ## Adjust one thing at a time
 
 - Keep the name unique for each group. Supply 2–64 root-to-tip points per path. Start 50–150 mm from the center near the hair-bearing surface. The first point sets the radial direction of the roots. Push subsequent points clear of the head before turning downward.
-- Move points for overall width, height, depth and length. Use `width` (1–100 mm) and `depth` (1–60 mm) for the lock’s cross-section. Use `weight` (0.01–1000, defaults to width) to redistribute guides and fibers between locks. Use `stagger` (0–40 mm) for tip variation, capped at 12% of path length.
+- Move points for overall width, height, depth and length. Use `width` (1–100 mm) and `depth` (1–60 mm) for the lock’s cross-section. Use `weight` (0.01–1000, defaults to width) to redistribute guides and fibers between locks. Use `stagger` (0–40 mm) for tip variation, capped at 12% of path length. For clipped hair, `scatter` (0–40 mm) spreads the roots of a lock along its direction, so short locks do not share one root row or cut line.
 - `mirror` gives the reflected centerline its own group. The individual fibers differ. Replace it with a separately named path for asymmetry. Keep at most 128 groups after mirroring.
 - `tint` and `pin` are native brush strengths from 0 to 1. `rootLength` is a local offset from a zero global length, in mm from 0 to 120. Keep the seed fixed when comparing shapes.
 - The same inputs produce the same 480 guide assignments and 20,000 fibers. Changing paths or seed changes the source asset. Finish the overall cut, save a base, then make editor variations from that same base for [group blending](workflow.md#blend-two-shape-trials).
