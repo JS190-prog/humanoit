@@ -9,7 +9,7 @@ import {gazePad,setGaze} from './gaze.js'
 import './precision-panel.css'
 
 const sides=['left','right']
-const regions=['Skeleton','Tissue','Brows','Eyes','Nose','Lips','Cheeks','Chin','Outline','Upper jaw','Lower jaw']
+const regions=['Skeleton','Tissue','Brows','Eyes','Nose','Lips','Cheeks','Chin','Outline','Upper jaw','Lower jaw','Head shape']
 export function precisionState(ctx){
   return ctx.precision??={mode:'Regions',region:'Eyes',side:'Both',group:'Eyes',vertex:3896,mirror:true,photoOpacity:48,angle:'Front'}
 }
