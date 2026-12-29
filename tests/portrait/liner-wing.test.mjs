@@ -33,3 +33,75 @@ test('the liner wing leaves the outer corner as a rising line on both sides',()=
   at=red({linerWing:40})
   assert.ok(at(on)>.05&&at(on)<.25)
 })
+
+function syntheticLid(points=[]){
+  const anchor=new Float32Array(24049*3)
+  const put=(i,x,y,z=95)=>anchor.set([x*.001,1.6+y*.001,z*.001],3*i)
+  lashTop.forEach((id,k)=>put(id,14+32*k/(lashTop.length-1),10))
+  for(const [i,x,y,z] of points)put(i,x,y,z)
+  const pigment={tint:Float32Array.from(anchor,(_,i)=>.55+(i%11)*.037)}
+  const accents=createAccents(anchor,pigment)
+  const update=(look={},dirty=false)=>{
+    const options={faceFidelity:true,browDensity:0,...look}
+    return accents.update(options,dirty,browStyle(options,.5))
+  }
+  return {anchor,pigment,accents,update}
+}
+
+test('liner wing updates preserve source arrays and restore every pigment channel exactly',()=>{
+  const {anchor,pigment,accents,update}=syntheticLid([[0,46,10.57],[1,50,12.57]])
+  const originalAnchor=anchor.slice(),originalPigment=pigment.tint.slice(),tint=accents.tint
+
+  assert.equal(update({linerWing:100}),true)
+  const wingTint=tint.slice()
+  assert.equal(accents.tint,tint)
+  assert.notDeepEqual(wingTint,originalPigment)
+  assert.deepEqual(anchor,originalAnchor)
+  assert.deepEqual(pigment.tint,originalPigment)
+
+  assert.equal(update({linerWing:100}),false)
+  assert.deepEqual(tint,wingTint)
+  assert.equal(update({linerWing:100},true),true)
+  assert.deepEqual(tint,wingTint)
+  assert.equal(update({linerWing:0},true),true)
+  assert.deepEqual(tint,originalPigment)
+  assert.deepEqual(anchor,originalAnchor)
+  assert.deepEqual(pigment.tint,originalPigment)
+})
+
+test('upper liner and wing compose independently at the outer corner',()=>{
+  const {accents,update}=syntheticLid([[0,46,10.57]])
+  const tint=accents.tint,base=tint[0]
+  update()
+  const neutral=tint[0]
+  update({liner:70})
+  const liner=tint[0]
+  update({linerWing:70})
+  const wing=tint[0]
+  update({liner:70,linerWing:70})
+  const combined=tint[0]
+
+  assert.equal(neutral,base)
+  assert.ok(liner<neutral)
+  assert.ok(wing<neutral)
+  assert.ok(Math.abs(combined/neutral-(liner/neutral)*(wing/neutral))<1e-6)
+})
+
+test('wing tint is symmetric and stays outside the low-depth and outer-surface guards',()=>{
+  const [right,left,lowDepth,outerSurface]=[0,1,2,3]
+  const {accents,update}=syntheticLid([
+    [right,50,12.57,95],[left,-50,12.57,95],
+    [lowDepth,50,12.57,75],[outerSurface,64,12.57,95]
+  ])
+  const tint=accents.tint,base=tint.slice()
+
+  update({linerWing:100})
+  assert.ok(tint[3*right]<base[3*right])
+  for(let channel=0;channel<3;channel++){
+    const leftScale=tint[3*left+channel]/base[3*left+channel]
+    const rightScale=tint[3*right+channel]/base[3*right+channel]
+    assert.ok(Math.abs(leftScale-rightScale)<1e-6)
+  }
+  assert.deepEqual(tint.subarray(3*lowDepth,3*lowDepth+3),base.subarray(3*lowDepth,3*lowDepth+3))
+  assert.deepEqual(tint.subarray(3*outerSurface,3*outerSurface+3),base.subarray(3*outerSurface,3*outerSurface+3))
+})
