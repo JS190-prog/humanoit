@@ -169,3 +169,12 @@ test('a crop follows the hairline with layered ends and honours its end heights'
     assert.ok(length<40,'fade length '+length)
   }
 })
+
+test('generated crop locks pass back through the design contract',()=>{
+  const {locks}=designHair({family:'crop'}).recipe
+  assert.ok(locks.some(l=>l.scatter>0))
+  const design={family:'crop',locks}
+  assert.ok(commands.humanoit_design_hair.inputSchema.safeParse({design}).success)
+  assert.deepEqual(designHair(design).recipe.locks.map(l=>l.scatter),locks.map(l=>l.scatter))
+  for(const scatter of [-1,41])assert.equal(designSchema.safeParse({family:'crop',locks:[{...locks[0],scatter}]}).success,false)
+})

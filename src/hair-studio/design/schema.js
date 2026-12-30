@@ -25,7 +25,8 @@ const path=z.strictObject({
   name:title,points:z.array(z.tuple([mm,mm,mm])).min(2).max(64),
   width:z.number().min(1).max(100),depth:z.number().min(1).max(60),
   weight:z.number().min(.01).max(1000).optional(),rootLength:z.number().min(0).max(120).optional(),
-  stagger:z.number().min(0).max(40).optional(),tint:z.number().min(0).max(1).optional(),pin:z.number().min(0).max(1).optional()
+  stagger:z.number().min(0).max(40).optional(),scatter:z.number().min(0).max(40).optional(),
+  tint:z.number().min(0).max(1).optional(),pin:z.number().min(0).max(1).optional()
 })
 export const designSchema=z.strictObject({
   curl:curlSchema.optional().describe('Coherent curl after fitting, including explicit locks.'),
